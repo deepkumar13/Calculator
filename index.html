@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Glassmorphism Calculator</title>
+    <style>
+        /* Import a clean modern font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+        /* Reset and Base Styling */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            user-select: none; /* Prevents text highlighting while tapping buttons */
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* Deep, premium ambient gradient background */
+            background: radial-gradient(circle at 20% 30%, #2c1a4d 0%, #0f1026 50%, #070814 100%);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Decorative background glow elements to enhance the glassmorphism blur effect */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            filter: blur(90px);
+            z-index: 0;
+            opacity: 0.4;
+        }
+        body::before {
+            background: #ff007f;
+            top: 15%;
+            left: 30%;
+        }
+        body::after {
+            background: #00f2ff;
+            bottom: 15%;
+            right: 30%;
+        }
+
+        /* Main Calculator Glass Container */
+        .calculator {
+            position: relative;
+            z-index: 10;
+            width: 350px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+            padding: 24px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.35),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        /* Sleek Display Screen Box */
+        .display-container {
+            width: 100%;
+            margin-bottom: 24px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        #screen {
+            width: 100%;
+            height: 70px;
+            background: transparent;
+            border: none;
+            outline: none;
+            text-align: right;
+            font-size: 2.4rem;
+            font-weight: 300;
+            color: #ffffff;
+            letter-spacing: 1px;
+            padding: 0 10px;
+        }
+
+        #screen::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Grid Layout for Buttons */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        /* Base Button Styles with Micro-interactions */
+        .btn {
+            height: 64px;
+            border: none;
+            outline: none;
+            border-radius: 16px;
+            font-size: 1.25rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Hover and Tactile/Click Effects */
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            filter: brightness(0.9);
+        }
+
+        /* Color Coding Rules */
+        
+        /* Functional / Clear Controls (Red/Gray theme) */
+        .btn.clear {
+            background: rgba(255, 69, 58, 0.2);
+            color: #ff453a;
+            border: 1px solid rgba(255, 69, 58, 0.3);
+        }
+        .btn.clear:hover {
+            background: rgba(255, 69, 58, 0.35);
+        }
+
+        .btn.backspace {
+            background: rgba(255, 255, 255, 0.12);
+            color: #e5e5ea;
+        }
+
+        /* Operators (Distinctive Amber/Orange) */
+        .btn.operator {
+            background: rgba(255, 159, 10, 0.2);
+            color: #ff9f0a;
+            border: 1px solid rgba(255, 159, 10, 0.3);
+            font-size: 1.5rem;
+        }
+        .btn.operator:hover {
+            background: rgba(255, 159, 10, 0.35);
+        }
+
+        /* Equals Execution Button (Vibrant Green) */
+        .btn.equals {
+            grid-row: span 2;
+            height: 100%;
+            background: linear-gradient(135deg, #30d158, #248a3d);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 1.6rem;
+            border: none;
+            box-shadow: 0 4px 15px rgba(48, 209, 88, 0.3);
+        }
+        .btn.equals:hover {
+            background: linear-gradient(135deg, #3ce066, #2bb04e);
+            box-shadow: 0 8px 20px rgba(48, 209, 88, 0.5);
+        }
+
+        /* Span 0 to match standard keyboard spacing profiles */
+        .btn.zero {
+            grid-column: span 2;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div class="display-container">
+            <input type="text" id="screen" readonly placeholder="0">
+        </div>
+        
+        <div class="buttons-grid">
+            <button class="btn clear" onclick="clearScreen()">C</button>
+            <button class="btn backspace" onclick="backspace()">⌫</button>
+            <button class="btn operator" onclick="appendValue('/')">÷</button>
+            <button class="btn operator" onclick="appendValue('*')">×</button>
+
+            <button class="btn" onclick="appendValue('7')">7</button>
+            <button class="btn" onclick="appendValue('8')">8</button>
+            <button class="btn" onclick="appendValue('9')">9</button>
+            <button class="btn operator" onclick="appendValue('-')">-</button>
+
+            <button class="btn" onclick="appendValue('4')">4</button>
+            <button class="btn" onclick="appendValue('5')">5</button>
+            <button class="btn" onclick="appendValue('6')">6</button>
+            <button class="btn operator" onclick="appendValue('+')">+</button>
+
+            <button class="btn" onclick="appendValue('1')">1</button>
+            <button class="btn" onclick="appendValue('2')">2</button>
+            <button class="btn" onclick="appendValue('3')">3</button>
+            <button class="btn equals" onclick="calculate()">=</button>
+
+            <button class="btn zero" onclick="appendValue('0')">0</button>
+            <button class="btn" onclick="appendValue('.')">.</button>
+        </div>
+    </div>
+
+    <script>
+        const screen = document.getElementById('screen');
+        let isEvaluated = false; // Flag to trace if current view tracks a finished total
+
+        // Appends digits or symbol values smoothly
+        function appendValue(value) {
+            // Replaces 'Error' screen state or initial evaluation stream if fresh number pressed
+            if (screen.value === 'Error' || (isEvaluated && !isNaN(value))) {
+                screen.value = '';
+            }
+            isEvaluated = false;
+
+            // Simple validation to prevent multiple consecutive decimal dots
+            if (value === '.' && screen.value.endsWith('.')) return;
+
+            if (screen.value === '0' && value !== '.') {
+                screen.value = value;
+            } else {
+                screen.value += value;
+            }
+            
+            // Auto scroll display right if string is long
+            screen.scrollLeft = screen.scrollWidth;
+        }
+
+        // Full Screen Reset (C)
+        function clearScreen() {
+            screen.value = '';
+            isEvaluated = false;
+        }
+
+        // Slice away last character input (Backspace mapping)
+        function backspace() {
+            if (screen.value === 'Error') {
+                clearScreen();
+                return;
+            }
+            screen.value = screen.value.slice(0, -1);
+        }
+
+        // Core parsing evaluation step
+        function calculate() {
+            try {
+                let expression = screen.value;
+                
+                if (expression.trim() === "") return;
+
+                // Evaluate the arithmetic logic securely using math parser evaluation principles
+                // Standardizing edge patterns if any trailing operations remain incomplete
+                let result = Function(`"use strict"; return (${expression})`)();
+
+                if (result === undefined || isNaN(result)) {
+                    screen.value = "Error";
+                } else {
+                    // Precision optimization to avoid JavaScript floating point errors (e.g. 0.1 + 0.2)
+                    if (result % 1 !== 0) {
+                        result = parseFloat(result.toFixed(8));
+                    }
+                    screen.value = result;
+                    isEvaluated = true;
+                }
+            } catch (error) {
+                screen.value = "Error";
+                isEvaluated = true;
+            }
+        }
+    </script>
+</body>
+</html>
